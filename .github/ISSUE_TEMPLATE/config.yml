@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Jithin-J-Nair/Japanese-LLM-Benchmark-Suite/security/advisories/new
+    about: Report a vulnerability in private via GitHub Security Advisories. Do not open a public issue.

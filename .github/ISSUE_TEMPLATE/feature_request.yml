@@ -1,0 +1,52 @@
+name: Feature request
+description: A change to the harness, dashboard, or docs
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this issue and wait until a maintainer acknowledges it before you start a non-trivial pull request.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard to do today, and who hits it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change? Name the files or routes if you know them.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other approaches you considered.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Benchmark engine or scoring
+        - Model registry or Hugging Face discovery
+        - Dashboard or other UI
+        - Database
+        - i18n
+        - Docs
+        - CI or developer workflow
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This does not require a new dependency, or I am willing to discuss one in this issue first.
+          required: true
+        - label: I understand live endpoint scoring is not implemented. A request for real model calls needs the adapter work described in docs/models.md.
+          required: true
