@@ -109,11 +109,24 @@ export const en: Record<I18nKey, string> = {
   newrun_custom_note: "Custom datasets can be injected via config.datasetIds on /api/runs (see docs/tasks.md).",
   newrun_run_name: "Run name",
   newrun_seed_label: "Reproducibility seed",
+  newrun_mode_label: "Execution mode",
+  newrun_mode_hint:
+    "Sandbox uses the deterministic simulator. Endpoint calls each model's HTTP URL (OpenAI-compatible or Ollama) when configured.",
+  newrun_judge_label: "LLM judge weight (0–1)",
+  newrun_judge_hint:
+    "0 = heuristics only. Above 0 blends an optional judge (needs JUDGE_API_KEY or OPENAI_API_KEY).",
   newrun_estimate: "Estimate: {models} models × {tasks} tasks × dataset samples = {evals} evaluations (latency, tokens, cost recorded)",
   newrun_run_button: "Run Benchmark",
   newrun_running: "Running evaluation pipeline…",
   newrun_default_name: "Evaluation run",
   newrun_run_failed: "Run failed",
+  compare_kicker: "Compare Runs",
+  compare_title: "Compare two runs",
+  compare_desc: "Side-by-side average scores by model and task for model-selection write-ups.",
+  compare_run_a: "Run A",
+  compare_run_b: "Run B",
+  compare_pick: "Select two runs from history to compare.",
+  compare_cta: "Open comparison",
 
   /* -------------------------------- runs -------------------------------- */
   runs_kicker: "Run History",

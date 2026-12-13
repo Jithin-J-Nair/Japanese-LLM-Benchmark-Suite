@@ -49,6 +49,8 @@ export function RunConfigForm({
   const allModels = useMemo(() => [...models, ...dynamicModels], [models, dynamicModels]);
   const [taskIds, setTaskIds] = useState<Set<TaskId>>(new Set(tasks.map((t) => t.id)));
   const [seed, setSeed] = useState("jp-bench-v1");
+  const [mode, setMode] = useState<"sandbox" | "endpoint">("sandbox");
+  const [judgeWeight, setJudgeWeight] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -133,6 +135,8 @@ export function RunConfigForm({
             modelIds: [...modelIds],
             taskIds: [...taskIds],
             seed,
+            mode,
+            judgeWeight,
           },
         }),
       });
@@ -276,6 +280,34 @@ export function RunConfigForm({
             onChange={(e) => setSeed(e.target.value)}
             className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 font-mono text-[12px] outline-none focus:border-accent"
           />
+          <label className="mt-4 block text-[11px] font-bold text-mute">{t("newrun_mode_label")}</label>
+          <div className="mt-1 flex gap-2">
+            {(["sandbox", "endpoint"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                className={cn(
+                  "rounded-[6px] border px-3 py-1.5 text-[11px] font-bold",
+                  mode === m ? "border-accent bg-accent text-white" : "border-line bg-card text-ink2",
+                )}
+              >
+                {t(m === "sandbox" ? "mode_sandbox" : "mode_endpoint")}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[10.5px] leading-relaxed text-faint">{t("newrun_mode_hint")}</p>
+          <label className="mt-4 block text-[11px] font-bold text-mute">{t("newrun_judge_label")}</label>
+          <input
+            type="number"
+            min={0}
+            max={1}
+            step={0.1}
+            value={judgeWeight}
+            onChange={(e) => setJudgeWeight(Math.max(0, Math.min(1, Number(e.target.value) || 0)))}
+            className="mt-1 w-28 rounded-lg border border-line bg-card px-3 py-2 font-mono text-[12px] outline-none focus:border-accent"
+          />
+          <p className="mt-1.5 text-[10.5px] leading-relaxed text-faint">{t("newrun_judge_hint")}</p>
           <div className="mt-4 rounded-lg bg-washi p-3.5 text-[11.5px] leading-relaxed text-ink2">
             {t("newrun_estimate", {
               models: modelIds.size,

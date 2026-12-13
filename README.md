@@ -13,13 +13,15 @@ A local harness for comparing language models on Japanese business tasks — kei
 
 LLM-JP-Bench is a Next.js app that runs a fixed Japanese task suite against a model registry, scores every sample with heuristics in this repository, and stores the rows in PostgreSQL.
 
-The runner does not call a model server. `src/lib/bench/engine.ts` always uses `simulateOutput` in `src/lib/bench/simulator.ts`. That generator is driven by each model's skill matrix and a string seed (`mulberry32` in `src/lib/bench/random.ts`). The same models, tasks, and seed produce the same outputs, scores, latency, token counts, and cost. `RunConfig.mode` includes `"endpoint"`, but `validateConfig` always stores `"sandbox"`.
+Default mode is sandbox: `src/lib/bench/engine.ts` calls `simulateOutput` in `src/lib/bench/simulator.ts`. That generator is driven by each model's skill matrix and a string seed (`mulberry32` in `src/lib/bench/random.ts`). The same models, tasks, and seed produce the same outputs, scores, latency, token counts, and cost.
 
-The numbers are relative scores of that sandbox, not a leaderboard of live models. The rules are in `src/lib/bench/scoring.ts` and [docs/evaluation.md](./docs/evaluation.md). They are not a substitute for human review.
+Endpoint mode (`RunConfig.mode === "endpoint"`) calls `src/lib/bench/adapters.ts` for profiles that declare an OpenAI-compatible or Ollama endpoint. Models without an endpoint still use the sandbox generator. Soft failures are recorded as notes and can mark the run `failed`.
+
+Scoring is heuristic by default (`src/lib/bench/scoring.ts`). Optional LLM judge blend uses `judgeWeight` (0–1) plus `JUDGE_ENDPOINT` / `JUDGE_API_KEY` / `JUDGE_MODEL` — see [docs/evaluation.md](./docs/evaluation.md). Heuristics stay in force when weight is 0 or the judge call fails. Neither path replaces human review.
 
 ## Tasks
 
-Five tasks, each with one hand-authored dataset in `src/lib/bench/datasets.ts`.
+Five tasks, each with one hand-authored dataset in `src/lib/bench/datasets.ts`. `POST /api/datasets` accepts CSV or JSON payloads and stores them in `custom_datasets` for use via `config.datasetIds`.
 
 | Task | Id | Dataset | Samples |
 | --- | --- | --- | --- |
@@ -33,7 +35,7 @@ Rubric weights live on each task in `src/lib/bench/tasks.ts`. A sample result st
 
 ## Registry and dashboard
 
-Seven static profiles are declared in `src/lib/bench/models.ts`. Local profiles have `endpoint: null`. GPT-4o mini has an OpenAI chat-completions endpoint and `apiKeyEnv: "OPENAI_API_KEY"`. Health checks can ping that endpoint. Benchmark runs still simulate it.
+Seven static profiles are declared in `src/lib/bench/models.ts`. Local profiles have `endpoint: null` unless you point them at Ollama or another OpenAI-compatible server. GPT-4o mini has an OpenAI chat-completions endpoint and `apiKeyEnv: "OPENAI_API_KEY"`. Health checks can ping that endpoint. Sandbox runs still simulate it; endpoint-mode runs call it.
 
 | Id | Profile | Type | Quantization field |
 | --- | --- | --- | --- |
@@ -51,7 +53,7 @@ Discovered models get a deterministic skill matrix from `src/lib/bench/capabilit
 
 The registry page filters by Japanese, GGUF, local, API, parameter bucket (under 8B, 8–15B, 15B and up, unknown), vendor, and free text. `/models/[id]` shows metadata, the skill matrix, endpoint health, and that model's stored runs.
 
-The dashboard (`/`) shows the latest run: a model×task score matrix, radar chart, per-task bars, and a quality-vs-latency scatter plot. A run report adds a side-by-side sample inspector. Export is `GET /api/runs/[id]/export?format=csv|json|md`.
+The dashboard (`/`) shows the latest run: a model×task score matrix, radar chart, per-task bars, and a quality-vs-latency scatter plot. A run report adds a side-by-side sample inspector. `/runs/compare` diffs two completed runs side-by-side. Export is `GET /api/runs/[id]/export?format=csv|json|md`.
 
 If the `runs` table is empty, the first `listRuns()` call inserts one sandbox run named `初期ベンチマーク — 全モデル×全タスク` (all seven static models, all five tasks, seed `jp-bench-v1`). The dashboard, `/runs`, and `GET /api/runs` all call it.
 
@@ -71,7 +73,7 @@ See [docs/i18n.md](./docs/i18n.md).
 | Layer | In this repo |
 | --- | --- |
 | App | Next.js 16.2.6 (App Router), React 19.2.6, TypeScript 5.9.3 |
-| UI | Tailwind CSS 4.1.17, Recharts 3.10.1 |
+| UI | Tailwind CSS 4.1.17, Recharts 2.15.4 |
 | API | Next.js route handlers |
 | Database | PostgreSQL via `pg` 8.20.0 and Drizzle ORM 0.45.2 |
 | Lint | ESLint 9.39.4 with `eslint-config-next` |
@@ -84,10 +86,7 @@ Node.js `>=20.9.0` (the `engines` field of Next.js 16.2.6). Commands below were 
 npm install
 ```
 
-Create a PostgreSQL database. Two settings must name that same database:
-
-- `DATABASE_URL` in `.env` — read by `src/db/index.ts`. The process throws on import if it is missing.
-- The URL in `drizzle.config.json` — read by Drizzle Kit. It does not read `DATABASE_URL`.
+Create a PostgreSQL database and set `DATABASE_URL` in `.env`. Both the app (`src/db/index.ts`) and Drizzle Kit (`drizzle.config.ts`, via dotenv) read that same variable.
 
 ```bash
 npx drizzle-kit push
@@ -96,21 +95,20 @@ npm run dev
 
 Open http://localhost:3000.
 
-Production:
+Production (also see `vercel.json` for Vercel):
 
 ```bash
 npm run build
 npm run start
 ```
 
-`npm run build` loads the database client and does not open a connection (routes are dynamic). It still requires `DATABASE_URL` to be set. There is no `npm test` script.
+`npm run build` loads the database client and does not open a connection (routes are dynamic). It still requires `DATABASE_URL` to be set.
 
 ```bash
 npm run typecheck
 npm run lint
+npm run test
 ```
-
-`npm run lint` currently reports two existing errors, in `src/components/export-buttons.tsx` and `src/context/LanguageContext.tsx`. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Configuration
 
@@ -118,8 +116,10 @@ Names only. Copy [`.env.example`](./.env.example). Do not commit `.env`.
 
 | Variable | Read by | Required |
 | --- | --- | --- |
-| `DATABASE_URL` | `src/db/index.ts` | Yes |
-| `OPENAI_API_KEY` | `POST /api/models/health` for the GPT-4o mini profile | No. Unset returns `missing_key`. Runs do not call the API. |
+| `DATABASE_URL` | `src/db/index.ts`, `drizzle.config.ts` | Yes |
+| `OPENAI_API_KEY` | Health check + endpoint-mode GPT-4o mini | No. Unset health returns `missing_key`. |
+| `JUDGE_ENDPOINT` / `JUDGE_API_KEY` / `JUDGE_MODEL` | Optional LLM judge blend when `judgeWeight` > 0 | No |
+| `BENCH_API_KEY` | When set, gates `POST /api/runs`, `/api/models/refresh`, `/api/datasets` | No |
 | `NODE_ENV` | `src/db/index.ts` caches the `pg` pool when this is not `production` | Set by Next.js |
 
 `GET /api/health` runs `select 1` and returns `{ ok: true }` or `500`.
@@ -129,10 +129,10 @@ Names only. Copy [`.env.example`](./.env.example). Do not commit `.env`.
 ```
 src/app/                 pages and /api route handlers
 src/components/          dashboard, charts, registry, run report
-src/lib/bench/           tasks, datasets, simulator, scoring, engine, export
+src/lib/bench/           tasks, datasets, simulator, adapters, judge, scoring, engine, export
 src/lib/hf/              Hugging Face discovery
-src/lib/server/          Drizzle queries, dynamic models, language cookie
-src/db/                  schema (runs, run_results, models_dynamic)
+src/lib/server/          Drizzle queries, dynamic models, custom datasets, auth, language cookie
+src/db/                  schema (runs, run_results, models_dynamic, custom_datasets)
 src/i18n/                ja.ts, en.ts
 docs/                    architecture, evaluation, models, tasks, i18n
 ```
@@ -147,11 +147,13 @@ Further reading:
 
 ## Roadmap
 
-Only gaps already visible in the code or docs:
+Shipped on this tree: endpoint adapters, Vitest for scoring/simulator, lint+test in CI, dataset import API, optional judge blend, `/runs/compare`, optional `BENCH_API_KEY`, `drizzle.config.ts` + `DATABASE_URL`, `vercel.json`.
 
-- **Live endpoint runs.** `docs/models.md` sketches an OpenAI-compatible adapter, and `src/lib/bench/models.ts` mentions `adapters.ts`. That file is not in the tree. `runBenchmark` only calls `simulateOutput`.
-- **Optional LLM judge.** `docs/evaluation.md` describes blending a judge score with the heuristic. `scoring.ts` is heuristic-only.
-- **Datasets outside the built-in list.** `POST /api/runs` accepts `config.datasetIds`. `datasetForTask` resolves an id only if it is already in `DATASETS`; otherwise it uses the task default. `docs/tasks.md` describes external CSV/JSON import as a direction. There is no upload route. `GET /api/datasets` returns the five built-in datasets.
+Still open if you want them next:
+
+- Richer dataset UI (upload from the datasets page, not only `POST /api/datasets`).
+- Stronger auth than a shared write key (sessions / OAuth) before a public deploy.
+- Pinning more rubric edge cases in Vitest as the scorer evolves.
 
 ## Contributing
 
@@ -171,7 +173,7 @@ Built by [Jithin J Nair](https://github.com/Jithin-J-Nair).
 
 LLM-JP-Bench は、敬語リライト・ビジネスメール補正・日本語要約・ビジネス翻訳・OCRクリーンアップの5タスクで、言語モデルを**再現可能なサンドボックス**上で比較する Next.js アプリケーションです。採点はリポジトリ内のルールベース・ヒューリスティクスです。
 
-実行パスはモデルサーバーを呼びません。`src/lib/bench/engine.ts` は常に `simulateOutput` を使い、スキル行列と文字列シード（`mulberry32`）から出力・スコア・レイテンシ・トークン数・コストを決めます。同じモデル・タスク・シードなら結果は一致します。`RunConfig.mode` に `"endpoint"` は型としてありますが、`validateConfig` は常に `"sandbox"` を保存します。表示される数値はサンドボックスの相対指標であり、実モデルのリーダーボードではありません。重要な判断では人の確認と併用してください（[docs/evaluation.md](./docs/evaluation.md)）。
+既定はサンドボックスです。`src/lib/bench/engine.ts` は `simulateOutput` を使い、スキル行列と文字列シード（`mulberry32`）から出力・スコア・レイテンシ・トークン数・コストを決めます。同じモデル・タスク・シードなら結果は一致します。`mode: "endpoint"` のとき、エンドポイント付きプロファイルは `adapters.ts` 経由で実呼び出しし、無いモデルは引き続きシミュレーションです。採点はヒューリスティクスが既定で、`judgeWeight` と `JUDGE_*` で任意の LLM ジャッジ合成ができます。重要な判断では人の確認と併用してください（[docs/evaluation.md](./docs/evaluation.md)）。
 
 ### タスク
 
@@ -187,13 +189,13 @@ LLM-JP-Bench は、敬語リライト・ビジネスメール補正・日本語�
 
 ### レジストリ
 
-静的プロファイルは7件（`src/lib/bench/models.ts`）。ローカル6件は `endpoint: null` です。GPT-4o mini は API エンドポイントと `OPENAI_API_KEY` を持ち、ヘルスチェックは到達確認をしますが、ベンチマーク本体はシミュレーションのままです。
+静的プロファイルは7件（`src/lib/bench/models.ts`）。ローカル6件は既定で `endpoint: null` です。GPT-4o mini は API エンドポイントと `OPENAI_API_KEY` を持ちます。サンドボックス実行はシミュレーション、endpoint モードは実呼び出しです。
 
 `POST /api/models/refresh`（レジストリの「モデルを更新」）は Hugging Face Hub を検索し、`models_dynamic` へ `hf_id` で冪等にアップサートします。検索は `japanese-llm`、`llm-jp`、`elyza`、`swallow-llm`、`rinna`、`japanese`（`gguf` フィルタ）、`stockmark` です。各リクエストは8秒でタイムアウトし、指数バックオフで2回再試行します。全クエリ失敗時は `502` / `hf_unreachable` を返し、既存行は残します。検出モデルのスキル行列は `capability.ts` がタグ・説明文・パラメータ数から決定的に推定します。
 
 レジストリは日本語 / GGUF / ローカル / API、パラメータ帯（8B未満、8–15B、15B以上、不明）、ベンダー、文字列で絞り込めます。`/models/[id]` はメタデータ、スキル行列、ヘルス、そのモデルの実行履歴を表示します。
 
-ダッシュボードは直近ランのスコア表、レーダー、タスク別棒グラフ、品質×レイテンシ散布図を出します。エクスポートは `GET /api/runs/[id]/export?format=csv|json|md` です。`runs` が空のとき、最初の `listRuns()`（ダッシュボード、`/runs`、`GET /api/runs`）で静的7モデル×全5タスク（シード `jp-bench-v1`、名前 `初期ベンチマーク — 全モデル×全タスク`）を1件投入します。
+ダッシュボードは直近ランのスコア表、レーダー、タスク別棒グラフ、品質×レイテンシ散布図を出します。`/runs/compare` で2件のランを並べて比較できます。エクスポートは `GET /api/runs/[id]/export?format=csv|json|md` です。`POST /api/datasets` で CSV/JSON を取り込み、`custom_datasets` に保存できます。`runs` が空のとき、最初の `listRuns()`（ダッシュボード、`/runs`、`GET /api/runs`）で静的7モデル×全5タスク（シード `jp-bench-v1`、名前 `初期ベンチマーク — 全モデル×全タスク`）を1件投入します。
 
 ### 言語
 
@@ -205,8 +207,9 @@ Node.js 20.9 以上。
 
 ```bash
 npm install
-# .env の DATABASE_URL と drizzle.config.json の接続先を同じデータベースにする
+# .env に DATABASE_URL を設定（アプリと drizzle.config.ts が同じ変数を読む）
 npx drizzle-kit push
+npm run typecheck && npm run lint && npm run test
 npm run dev
 ```
 
@@ -214,16 +217,15 @@ http://localhost:3000 を開きます。環境変数名は `.env.example` を見
 
 | 変数 | 用途 |
 | --- | --- |
-| `DATABASE_URL` | アプリ起動時に必須。未設定なら `src/db/index.ts` が例外を投げます |
-| `OPENAI_API_KEY` | GPT-4o mini のヘルスチェックのみ。未設定なら `missing_key`。実行はAPIを呼びません |
+| `DATABASE_URL` | アプリと drizzle-kit で必須 |
+| `OPENAI_API_KEY` | ヘルスチェックと endpoint モードの GPT-4o mini |
+| `JUDGE_*` / `BENCH_API_KEY` | 任意のジャッジ合成と書き込み API 保護 |
 
-`npx drizzle-kit push` は `DATABASE_URL` ではなく `drizzle.config.json` を読みます。
+### 次の候補
 
-### まだ繋がっていないもの
-
-- 実エンドポイント計測。`docs/models.md` にアダプタのスケッチがあり、`models.ts` は `adapters.ts` に言及しますが、そのファイルは無く、実行は `simulateOutput` のみです。
-- LLMジャッジとの合成。`docs/evaluation.md` の拡張案であり、`scoring.ts` はヒューリスティクスのみです。
-- 組み込み以外のデータセット。`datasetIds` は `DATASETS` 内の id だけを解決し、無ければタスク既定に戻します。アップロードAPIはありません。
+- データセット画面からのアップロード UI
+- 共有 API キーより強い認証（公開デプロイ向け）
+- 採点ルーブリックの Vitest ケース追加
 
 ### 参加とライセンス
 

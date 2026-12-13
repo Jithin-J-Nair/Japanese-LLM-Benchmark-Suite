@@ -6,7 +6,8 @@
  * references) that the heuristic scorers need. User datasets uploaded via the
  * API are validated against the same `Dataset` shape.
  */
-import type { Dataset } from "./types";
+import type { Dataset, TaskId } from "./types";
+import { TASK_IDS } from "./types";
 
 /* ---------------------------------- 敬語 ---------------------------------- */
 
@@ -237,16 +238,63 @@ export const DATASETS: Dataset[] = [
   ocrNoisyV1,
 ];
 
-export function getDataset(id: string): Dataset | undefined {
-  return DATASETS.find((d) => d.id === id);
+export function getDataset(id: string, extra: Dataset[] = []): Dataset | undefined {
+  return extra.find((d) => d.id === id) ?? DATASETS.find((d) => d.id === id);
 }
 
-export function datasetForTask(taskId: string, requestedId?: string): Dataset {
+export function datasetForTask(
+  taskId: string,
+  requestedId?: string,
+  extra: Dataset[] = [],
+): Dataset {
+  const pool = [...extra, ...DATASETS];
   if (requestedId) {
-    const d = DATASETS.find((x) => x.id === requestedId && x.taskId === taskId);
+    const d = pool.find((x) => x.id === requestedId && x.taskId === taskId);
     if (d) return d;
   }
-  const fallback = DATASETS.find((x) => x.taskId === taskId);
+  const fallback = pool.find((x) => x.taskId === taskId);
   if (!fallback) throw new Error(`No dataset available for task ${taskId}`);
   return fallback;
+}
+
+/** Validate a Dataset-shaped payload for import. Throws on bad input. */
+export function parseDatasetPayload(raw: unknown): Dataset {
+  if (!raw || typeof raw !== "object") throw new Error("dataset must be an object");
+  const o = raw as Record<string, unknown>;
+  const id = String(o.id ?? "").trim();
+  const taskId = String(o.taskId ?? "").trim();
+  if (!id) throw new Error("dataset.id is required");
+  if (!TASK_IDS.includes(taskId as TaskId)) throw new Error(`unknown taskId: ${taskId}`);
+  const samplesRaw = o.samples;
+  if (!Array.isArray(samplesRaw) || samplesRaw.length < 1) {
+    throw new Error("dataset.samples must be a non-empty array");
+  }
+  const samples = samplesRaw.map((s, i) => {
+    if (!s || typeof s !== "object") throw new Error(`sample[${i}] invalid`);
+    const row = s as Record<string, unknown>;
+    const sampleId = String(row.id ?? `${id}-${i + 1}`);
+    const input = String(row.input ?? "");
+    if (!input) throw new Error(`sample[${i}].input is required`);
+    return {
+      id: sampleId,
+      input,
+      reference: row.reference != null ? String(row.reference) : undefined,
+      keyPoints: Array.isArray(row.keyPoints) ? row.keyPoints.map(String) : undefined,
+      meta:
+        row.meta && typeof row.meta === "object"
+          ? Object.fromEntries(
+              Object.entries(row.meta as Record<string, unknown>).map(([k, v]) => [k, String(v)]),
+            )
+          : undefined,
+    };
+  });
+  return {
+    id,
+    name: String(o.name ?? id),
+    nameJa: String(o.nameJa ?? o.name ?? id),
+    description: String(o.description ?? ""),
+    descriptionJa: String(o.descriptionJa ?? o.description ?? ""),
+    taskId: taskId as TaskId,
+    samples,
+  };
 }

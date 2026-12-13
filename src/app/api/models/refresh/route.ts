@@ -1,6 +1,7 @@
 import { discoverModels } from "@/lib/hf/discovery";
 import { upsertDiscovered, countDynamicModels } from "@/lib/server/dynamic-models";
 import { logger } from "@/lib/server/logger";
+import { requireWriteAccess } from "@/lib/server/auth";
 
 /**
  * POST (GET for convenience) — HuggingFace auto-discovery refresh.
@@ -9,7 +10,9 @@ import { logger } from "@/lib/server/logger";
  */
 export const dynamic = "force-dynamic";
 
-async function handle() {
+async function handle(req: Request) {
+  const denied = requireWriteAccess(req);
+  if (denied) return denied;
   const scope = "models/refresh";
   logger.info(scope, "HuggingFace discovery started");
   try {
@@ -70,10 +73,10 @@ async function handle() {
   }
 }
 
-export async function POST() {
-  return handle();
+export async function POST(req: Request) {
+  return handle(req);
 }
 
-export async function GET() {
-  return handle();
+export async function GET(req: Request) {
+  return handle(req);
 }

@@ -25,9 +25,13 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm run test
+
       - name: Build
         run: npm run build
         env:
-          # src/db/index.ts throws on import when DATABASE_URL is unset.
-          # next build does not connect; pages and routes are force-dynamic.
           DATABASE_URL: postgresql://127.0.0.1:5432/app_db

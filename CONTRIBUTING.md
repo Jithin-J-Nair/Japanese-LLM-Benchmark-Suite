@@ -15,25 +15,21 @@ Open or claim an issue before any non-trivial pull request. A typo or formatting
 
 ## Checks
 
-There is no test script. From a clean install, run:
+From a clean install, run:
 
 ```bash
 npm install
 npm run typecheck
-npm run build
 npm run lint
+npm run test
+npm run build
 ```
 
-`npm run typecheck` and `npm run build` must pass. `npm run build` imports `src/db/index.ts`, which throws if `DATABASE_URL` is unset. Set it to a PostgreSQL URL. The build does not connect: pages and route handlers are dynamic.
+`npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build` must pass. `npm run build` imports `src/db/index.ts`, which throws if `DATABASE_URL` is unset. Set it to a PostgreSQL URL. The build does not connect: pages and route handlers are dynamic.
 
-`npm run lint` must not report new problems. On the current tree it already fails with two `eslint-config-next` errors:
+`npm run test` runs Vitest unit tests for scoring, the optional judge blend helpers, dataset import parsing, and the sandbox simulator.
 
-- `src/components/export-buttons.tsx` — `react-hooks/immutability` on `window.location.href`
-- `src/context/LanguageContext.tsx` — `react-hooks/set-state-in-effect`
-
-Leave those files alone unless your issue is to fix them. Do not disable rules to hide new findings.
-
-CI (`.github/workflows/ci.yml`) runs `npm run typecheck` and `npm run build` on pull requests and on pushes to `main`. It does not run `npm run lint` while those two errors remain.
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, test, and build on pull requests and on pushes to `main`.
 
 ## Dependencies and generated code
 
@@ -43,8 +39,10 @@ CI (`.github/workflows/ci.yml`) runs `npm run typecheck` and `npm run build` on 
 
 ## Project notes
 
-Benchmark runs are sandbox simulations. `src/lib/bench/engine.ts` always calls `simulateOutput`. Do not describe a change as live model evaluation unless you also wire the endpoint path and tests for it.
+Default runs stay in sandbox mode (`simulateOutput`). Endpoint mode (`RunConfig.mode === "endpoint"`) calls `src/lib/bench/adapters.ts` when the model has an endpoint; models without one still simulate. Do not describe a change as live evaluation unless the path you touched is the endpoint path and you tested it with a real server.
 
-Scoring rules are part of the public contract. A rubric change needs the matching update in `docs/evaluation.md` and a note in the pull request on how existing stored scores should be read.
+Scoring rules are part of the public contract. A rubric change needs the matching update in `docs/evaluation.md`, a Vitest assertion when the behavior is pin-able, and a note in the pull request on how existing stored scores should be read.
+
+Optional judge blend (`judgeWeight` > 0) needs `JUDGE_ENDPOINT` (and usually `JUDGE_API_KEY`). Heuristics remain the default when weight is 0 or the judge call fails.
 
 UI strings go in both `src/i18n/ja.ts` and `src/i18n/en.ts`. `en.ts` is typed as `Record<I18nKey, string>`, so a missing English key fails `npm run typecheck`.

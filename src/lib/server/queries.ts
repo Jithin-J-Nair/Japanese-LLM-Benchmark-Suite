@@ -63,34 +63,42 @@ export async function createRun(
   name: string,
   rawConfig: Partial<RunConfig>,
 ): Promise<BenchmarkRun> {
-  // Dynamic (HuggingFace-discovered) models participate transparently.
-  const extraModels = await listDynamicProfiles();
-  const config = validateConfig(rawConfig, extraModels);
-  const results = runBenchmark(config, extraModels);
+  // Dynamic (HuggingFace-discovered) models + imported datasets participate.
+  const { listCustomDatasets } = await import("./custom-datasets");
+  const [extraModels, extraDatasets] = await Promise.all([
+    listDynamicProfiles(),
+    listCustomDatasets(),
+  ]);
+  const config = validateConfig(rawConfig, extraModels, extraDatasets);
+  const results = await runBenchmark(config, extraModels, extraDatasets);
+  const failed = results.some((r) => r.notes.some((n) => n.startsWith("endpoint_error:")));
+  const status = failed && config.mode === "endpoint" ? "failed" : "completed";
 
   const [runRow] = await db
     .insert(runs)
-    .values({ name, status: "completed", config })
+    .values({ name, status, config })
     .returning();
-  await db.insert(runResults).values(
-    results.map((r) => ({
-      runId: runRow.id,
-      modelId: r.modelId,
-      modelName: r.modelName,
-      taskId: r.taskId,
-      sampleId: r.sampleId,
-      inputText: r.input,
-      outputText: r.output,
-      score: r.score,
-      subscores: r.subscores,
-      notes: r.notes,
-      latencyMs: r.latencyMs,
-      inputTokens: r.inputTokens,
-      outputTokens: r.outputTokens,
-      costUsd: r.costUsd,
-      vramGb: r.vramGB,
-    })),
-  );
+  if (results.length) {
+    await db.insert(runResults).values(
+      results.map((r) => ({
+        runId: runRow.id,
+        modelId: r.modelId,
+        modelName: r.modelName,
+        taskId: r.taskId,
+        sampleId: r.sampleId,
+        inputText: r.input,
+        outputText: r.output,
+        score: r.score,
+        subscores: r.subscores,
+        notes: r.notes,
+        latencyMs: r.latencyMs,
+        inputTokens: r.inputTokens,
+        outputTokens: r.outputTokens,
+        costUsd: r.costUsd,
+        vramGb: r.vramGB,
+      })),
+    );
+  }
   return toBenchmarkRun(runRow, await db.select().from(runResults).where(eq(runResults.runId, runRow.id)));
 }
 

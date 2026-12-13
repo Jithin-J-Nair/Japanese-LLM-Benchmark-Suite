@@ -66,3 +66,16 @@ export const modelsDynamic = pgTable("models_dynamic", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/** User-imported datasets (JSON). Looked up by id when running benchmarks. */
+export const customDatasets = pgTable("custom_datasets", {
+  id: text("id").primaryKey(),
+  taskId: text("task_id").notNull(),
+  name: text("name").notNull(),
+  nameJa: text("name_ja").notNull(),
+  description: text("description").notNull().default(""),
+  descriptionJa: text("description_ja").notNull().default(""),
+  samples: jsonb("samples").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});

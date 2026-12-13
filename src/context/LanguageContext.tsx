@@ -96,18 +96,21 @@ export function LanguageProvider({
             ? "en"
             : language;
 
-    if (detected !== language) {
-      setLanguage(detected);
-    } else {
-      // Keep storage and DOM attribute converged even without a change.
-      try {
-        localStorage.setItem(LANG_STORAGE, language);
-      } catch {
-        /* noop */
+    // Defer setState so the effect body itself is not a synchronous cascade.
+    const id = window.setTimeout(() => {
+      if (detected !== language) {
+        setLanguage(detected);
+      } else {
+        try {
+          localStorage.setItem(LANG_STORAGE, language);
+        } catch {
+          /* noop */
+        }
+        if (!cookieHas) document.cookie = cookieValue(language);
+        document.documentElement.lang = language;
       }
-      if (!cookieHas) document.cookie = cookieValue(language);
-      document.documentElement.lang = language;
-    }
+    }, 0);
+    return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

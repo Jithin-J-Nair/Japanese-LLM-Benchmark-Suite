@@ -110,11 +110,24 @@ export const ja = {
   newrun_custom_note: "※ カスタムデータセットは /api/runs の config.datasetIds で差し替え可能です（docs/tasks.md 参照）。",
   newrun_run_name: "実行名",
   newrun_seed_label: "再現シード",
+  newrun_mode_label: "実行モード",
+  newrun_mode_hint:
+    "サンドボックスは決定的シミュレータ。エンドポイントは各モデルの HTTP URL（OpenAI互換 / Ollama）を呼び出します。",
+  newrun_judge_label: "LLMジャッジ重み（0–1）",
+  newrun_judge_hint:
+    "0 はヒューリスティクスのみ。0より大きいと任意のジャッジと合成（JUDGE_API_KEY または OPENAI_API_KEY が必要）。",
   newrun_estimate: "見積: {models} モデル × {tasks} タスク × データセット内サンプル = {evals} 評価（レイテンシ・トークン・コストを記録）",
   newrun_run_button: "ベンチマークを実行",
   newrun_running: "評価パイプライン実行中…",
   newrun_default_name: "評価ラン",
   newrun_run_failed: "実行に失敗しました",
+  compare_kicker: "Compare Runs",
+  compare_title: "実行の比較",
+  compare_desc: "モデル選定メモ向けに、2つの実行のモデル×タスク平均スコアを並べます。",
+  compare_run_a: "実行 A",
+  compare_run_b: "実行 B",
+  compare_pick: "履歴から比較する2件を選んでください。",
+  compare_cta: "比較を開く",
 
   /* --------------------------------- runs ------------------------------- */
   runs_kicker: "Run History",

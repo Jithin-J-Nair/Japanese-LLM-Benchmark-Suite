@@ -16,12 +16,20 @@ export default async function RunsPage() {
         title={<T k="runs_title" />}
         description={<T k="runs_desc" />}
         actions={
-          <Link
-            href="/benchmarks/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-accent"
-          >
-            <FlaskConical size={15} /> <T k="runs_cta_new" />
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/runs/compare"
+              className="btn-press inline-flex items-center gap-2 rounded-[6px] border border-line bg-card px-4 py-2.5 text-[12.5px] font-bold text-ink2 hover:border-accent hover:text-accent"
+            >
+              <T k="compare_cta" />
+            </Link>
+            <Link
+              href="/benchmarks/new"
+              className="btn-press inline-flex items-center gap-2 rounded-[6px] bg-accent px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-accent-deep"
+            >
+              <FlaskConical size={15} /> <T k="runs_cta_new" />
+            </Link>
+          </div>
         }
       />
       <Card>

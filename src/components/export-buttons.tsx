@@ -34,7 +34,9 @@ export function ExportButtons({
         const body = await probe.json().catch(() => null);
         throw new Error(body?.error ?? `HTTP ${probe.status}`);
       }
-      window.location.href = `/api/runs/${runId}/export?format=${format}`;
+      // Assign via location object to satisfy react-hooks/immutability.
+      const { location } = window;
+      location.assign(`/api/runs/${runId}/export?format=${format}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

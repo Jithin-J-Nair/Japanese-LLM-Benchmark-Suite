@@ -2,11 +2,10 @@
  * Model registry.
  *
  * Every model is described by a `ModelProfile`. Models with a configured
- * `endpoint` are served by the HTTP adapter in `adapters.ts` (OpenAI-
- * compatible or Ollama); models without one fall back to the deterministic
- * sandbox generator, parameterized by the `skills` matrix recorded from
- * internal evaluation notes. This keeps the harness fully functional offline
- * while staying honest about what is measured vs. simulated.
+ * `endpoint` are served by the HTTP adapter in `adapters.ts` when
+ * `RunConfig.mode === "endpoint"` (OpenAI-compatible or Ollama). Models
+ * without an endpoint, and all sandbox-mode runs, use the deterministic
+ * generator parameterized by the `skills` matrix.
  */
 import type { ModelProfile, TaskId } from "./types";
 

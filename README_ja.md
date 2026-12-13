@@ -4,7 +4,7 @@
 
 敬語・ビジネス文書に特化した日本語タスクで大規模言語モデル（LLM）を**再現可能に定量比較**するための評価基盤です。AIエンジニアのモデル選定、製品チームの導入判断、研究用途の比較実験を想定して設計しています。
 
-スコア・レイテンシ・トークン数・コスト・VRAMは、スキル行列とシード付きPRNGによる**サンドボックスの推定値**です。実モデルの計測値ではありません。
+既定のサンドボックスでは、スコア・レイテンシ・トークン数・コスト・VRAMはスキル行列とシード付きPRNGによる**推定値**です。endpoint モードでは実エンドポイントの出力と計測値を使います。
 
 ---
 
@@ -31,6 +31,8 @@ LLM-jp-3 13B、Qwen2.5 14B、Llama 3.1 8B、Gemma 2 9B、Swallow 7B、ELYZA Llam
 - レーダーチャート（タスクプロファイル）
 - 品質×レイテンシ散布図、タスク別棒グラフ
 - サンプル別の出力横並び比較（サブスコア・監査メモ付き）
+- 2ランの並び比較（`/runs/compare`）
+- CSV/JSON データセット取り込み（`POST /api/datasets`）
 - **エクスポート**: CSV / JSON / Markdownレポート（主要な所見を自動生成）
 
 ### 再現性
@@ -41,15 +43,15 @@ LLM-jp-3 13B、Qwen2.5 14B、Llama 3.1 8B、Gemma 2 9B、Swallow 7B、ELYZA Llam
 - **フロントエンド**: Next.js（App Router）、TypeScript、Tailwind CSS v4、Recharts
 - **バックエンド**: Next.js Route Handlers
 - **永続化**: PostgreSQL + Drizzle ORM
-- **評価**: ルールベースのヒューリスティクス（透明性最優先。隠れたLLMジャッジなし）
+- **評価**: ルールベースのヒューリスティクスが既定。任意で LLM ジャッジ合成（`judgeWeight`）
 
 ## セットアップ
 
 ```bash
 npm install
-# .env の DATABASE_URL と drizzle.config.json の接続先を同じデータベースにする
-# drizzle-kit は DATABASE_URL を読まない
+# .env に DATABASE_URL（アプリと drizzle.config.ts が読む）
 npx drizzle-kit push
+npm run typecheck && npm run lint && npm run test
 npm run dev
 ```
 
@@ -57,12 +59,12 @@ http://localhost:3000 を開くと、`runs` が空なら最初の `listRuns()`�
 
 ## 使い方
 
-1. **新規ベンチマーク** でモデル・タスク・シードを選択し実行
-2. **実行履歴** から各レポートを参照（スコア表・チャート・サンプル検査）
+1. **新規ベンチマーク** でモデル・タスク・シード・モード（sandbox / endpoint）を選択し実行
+2. **実行履歴** から各レポートを参照（スコア表・チャート・サンプル検査）。**比較**で2件を並べる
 3. CSV / JSON / Markdown でエクスポートし、社内Wikiや稟議資料へ転用
 
-### サンドボックスモード
-実行は常に**サンドボックスモード**です（GPU不要・オフライン完結の決定的生成）。`RunConfig.mode` に `"endpoint"` は型として存在しますが、`validateConfig` は常に `"sandbox"` を保存し、エンジンは `simulateOutput` だけを呼びます。`docs/models.md` には実エンドポイント（OpenAI互換API / Ollama）向けアダプタのスケッチがあります。そのアダプタは未接続です。`POST /api/models/health` はエンドポイント到達と `OPENAI_API_KEY` の有無を確認しますが、ベンチマーク本体はAPIを呼びません。
+### 実行モード
+既定は**サンドボックス**（GPU不要・オフライン完結の決定的生成）です。`mode: "endpoint"` のとき、エンドポイント付きプロファイルは `src/lib/bench/adapters.ts`（OpenAI互換 / Ollama）を呼び、無いモデルはシミュレーションのままです。`POST /api/models/health` は到達と API キーの有無を確認します。書き込み API は任意で `BENCH_API_KEY` により保護できます。
 
 ### HuggingFace 自動モデル検出
 レジストリ画面の**「モデルを更新」**ボタン（または `POST /api/models/refresh`）を実行すると、日本語LLM関連の検索・タグフィルタで Hub をスキャンし、ダウンロード数・ライク・ライセンス・量子化・パラメータ数を抽出して `models_dynamic` テーブルへ **idempotent にアップサート** します。応答は `added / updated / total` のJSONサマリ。検出モデルは **Capability Estimator** がタグ・説明文・パラメータ数から決定的に推定したスキル行列を持ち、即座にベンチマークのモデル選択・レジストリ絞り込み・モデルインスペクタ（`/models/[id]`）へ反映されます。HF API 障害時は指数バックオフでリトライし、全失敗時は既存データを保持したまま構造化エラーを返します。

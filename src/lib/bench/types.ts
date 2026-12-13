@@ -143,6 +143,11 @@ export interface RunConfig {
   datasetIds: Record<string, string>;
   seed: string;
   mode: "sandbox" | "endpoint";
+  /**
+   * 0 = heuristics only (default).
+   * (0,1] blends optional LLM judge: final = heuristic*(1-w) + judge*w.
+   */
+  judgeWeight?: number;
 }
 
 export interface BenchmarkRun {
