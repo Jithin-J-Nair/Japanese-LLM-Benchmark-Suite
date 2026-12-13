@@ -36,7 +36,7 @@ export default async function ComparePage({
         actions={
           <Link
             href="/runs"
-            className="btn-press inline-flex items-center rounded-[6px] border border-line bg-card px-4 py-2.5 text-[12.5px] font-bold text-ink2 hover:border-accent hover:text-accent"
+            className="btn-press inline-flex items-center rounded-[4px] border border-line bg-card px-4 py-2.5 text-[12.5px] font-bold text-ink2 hover:border-accent hover:text-accent"
           >
             ← Runs
           </Link>

@@ -29,7 +29,7 @@ export default function DocsIndexPage() {
           <Link key={d.slug} href={`/docs/${d.slug}`}>
             <Card className="lift group h-full p-5 hover:border-accent">
               <div className="flex items-center justify-between">
-                <span className="grid size-9 place-items-center rounded-[6px] bg-chip text-ink2 transition-colors group-hover:bg-accent group-hover:text-white">
+                <span className="grid size-9 place-items-center rounded-[4px] bg-chip text-ink2 transition-colors group-hover:bg-accent group-hover:text-white">
                   <BookOpenText size={16} />
                 </span>
                 <span className="rounded-md bg-washi px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-mute">

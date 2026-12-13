@@ -21,7 +21,7 @@ function Chip({ active }: { active: boolean }) {
     <span
       className={cn(
         "grid size-4.5 shrink-0 place-items-center rounded border transition-colors",
-        active ? "border-accent bg-accent text-white" : "border-line bg-card text-transparent",
+        active ? "border-ink bg-ink text-accent" : "border-line bg-card text-transparent",
       )}
     >
       <Check size={11} strokeWidth={3.5} />
@@ -86,7 +86,7 @@ export function RunConfigForm({
         key={m.id}
         onClick={() => toggleModel(m.id)}
         className={cn(
-          "rounded-lg border p-3.5 text-left transition-all",
+          "rounded-[4px] border p-3.5 text-left transition-all",
           active
             ? "border-accent bg-accent-soft/60 shadow-[inset_0_0_0_1px_var(--color-accent)]"
             : "border-line bg-card hover:border-faint",
@@ -150,7 +150,7 @@ export function RunConfigForm({
   }
 
   return (
-    <div className="space-y-5 pb-24">
+    <div className="space-y-5 pb-36">
       {/* models */}
       <Card className="p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -204,7 +204,7 @@ export function RunConfigForm({
                 key={task.id}
                 onClick={() => toggleTask(task.id)}
                 className={cn(
-                  "rounded-lg border p-3.5 text-left transition-all",
+                  "rounded-[4px] border p-3.5 text-left transition-all",
                   active
                     ? "border-accent bg-accent-soft/60 shadow-[inset_0_0_0_1px_var(--color-accent)]"
                     : "border-line bg-card hover:border-faint",
@@ -241,7 +241,7 @@ export function RunConfigForm({
                 const ds = datasets.find((d) => d.taskId === task.id);
                 if (!ds) return null;
                 return (
-                  <li key={task.id} className="flex items-center justify-between gap-3 rounded-lg border border-line px-3.5 py-2.5">
+                  <li key={task.id} className="flex items-center justify-between gap-3 rounded-[4px] border border-line px-3.5 py-2.5">
                     <div>
                       <div className="text-[12px] font-bold text-ink">
                         {t("newrun_dataset_for", { task: taskName(language, task) })}
@@ -272,13 +272,13 @@ export function RunConfigForm({
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-[13px] font-bold outline-none focus:border-accent"
+            className="mt-1 w-full rounded-[4px] border border-line bg-card px-3 py-2 text-[13px] font-bold outline-none focus:border-accent"
           />
           <label className="mt-4 block text-[11px] font-bold text-mute">{t("newrun_seed_label")}</label>
           <input
             value={seed}
             onChange={(e) => setSeed(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 font-mono text-[12px] outline-none focus:border-accent"
+            className="mt-1 w-full rounded-[4px] border border-line bg-card px-3 py-2 font-mono text-[12px] outline-none focus:border-accent"
           />
           <label className="mt-4 block text-[11px] font-bold text-mute">{t("newrun_mode_label")}</label>
           <div className="mt-1 flex gap-2">
@@ -288,8 +288,8 @@ export function RunConfigForm({
                 type="button"
                 onClick={() => setMode(m)}
                 className={cn(
-                  "rounded-[6px] border px-3 py-1.5 text-[11px] font-bold",
-                  mode === m ? "border-accent bg-accent text-white" : "border-line bg-card text-ink2",
+                  "rounded-[4px] border px-3 py-1.5 text-[11px] font-bold",
+                  mode === m ? "border-ink bg-ink text-accent" : "border-line bg-card text-ink2",
                 )}
               >
                 {t(m === "sandbox" ? "mode_sandbox" : "mode_endpoint")}
@@ -305,10 +305,10 @@ export function RunConfigForm({
             step={0.1}
             value={judgeWeight}
             onChange={(e) => setJudgeWeight(Math.max(0, Math.min(1, Number(e.target.value) || 0)))}
-            className="mt-1 w-28 rounded-lg border border-line bg-card px-3 py-2 font-mono text-[12px] outline-none focus:border-accent"
+            className="mt-1 w-28 rounded-[4px] border border-line bg-card px-3 py-2 font-mono text-[12px] outline-none focus:border-accent"
           />
           <p className="mt-1.5 text-[10.5px] leading-relaxed text-faint">{t("newrun_judge_hint")}</p>
-          <div className="mt-4 rounded-lg bg-washi p-3.5 text-[11.5px] leading-relaxed text-ink2">
+          <div className="mt-4 rounded-[4px] bg-washi p-3.5 text-[11.5px] leading-relaxed text-ink2">
             {t("newrun_estimate", {
               models: modelIds.size,
               tasks: taskIds.size,
@@ -319,22 +319,22 @@ export function RunConfigForm({
       </div>
 
       {/* sticky action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur lg:left-64">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 backdrop-blur lg:left-[272px]">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
           <div className="num text-[11.5px] text-mute">
-            <span className="font-black text-ink">{modelIds.size}</span> {t("common_models_unit")} ·{" "}
-            <span className="font-black text-ink">{taskIds.size}</span> {t("common_tasks_unit")} ·{" "}
-            <span className="font-black text-accent">{evalCount.toLocaleString()}</span> {t("common_samples_unit")}
-            {error ? <span className="ml-3 font-bold text-accent-deep">{error}</span> : null}
+            <span className="font-semibold text-ink">{modelIds.size}</span> {t("common_models_unit")} ·{" "}
+            <span className="font-semibold text-ink">{taskIds.size}</span> {t("common_tasks_unit")} ·{" "}
+            <span className="font-semibold text-accent-deep">{evalCount.toLocaleString()}</span> {t("common_samples_unit")}
+            {error ? <span className="ml-3 font-semibold text-accent-deep">{error}</span> : null}
           </div>
           <button
             onClick={submit}
             disabled={submitting || modelIds.size === 0 || taskIds.size === 0}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg px-6 py-2.5 text-[13px] font-bold text-white transition-all",
+              "btn-press inline-flex items-center gap-2 rounded-[4px] px-6 py-2.5 text-[13px] font-semibold text-washi transition-all",
               submitting || modelIds.size === 0 || taskIds.size === 0
-                ? "cursor-not-allowed bg-faint"
-                : "bg-accent hover:bg-accent-deep shadow-[0_4px_14px_rgba(199,62,29,0.35)]",
+                ? "cursor-not-allowed bg-faint text-white"
+                : "bg-ink hover:bg-shell-2 shadow-[0_8px_24px_rgba(28,28,28,0.18)]",
               submitting && "animate-soft",
             )}
           >

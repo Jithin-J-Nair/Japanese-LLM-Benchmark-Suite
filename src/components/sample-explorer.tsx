@@ -59,9 +59,9 @@ export function SampleExplorer({
               setSampleId(null);
             }}
             className={cn(
-              "rounded-lg border px-3 py-1.5 text-[11.5px] font-bold transition-colors",
+              "rounded-[4px] border px-3 py-1.5 text-[11.5px] font-bold transition-colors",
               task.id === taskId
-                ? "border-accent bg-accent text-white"
+                ? "border-ink bg-ink text-accent"
                 : "border-line bg-card text-ink2 hover:border-faint",
             )}
           >
@@ -87,7 +87,7 @@ export function SampleExplorer({
       </div>
 
       {task ? (
-        <div className="mb-4 rounded-lg border border-line bg-washi p-4">
+        <div className="mb-4 rounded-[4px] border border-line bg-washi p-4">
           <div className="mb-1.5 flex items-center gap-2 text-[10.5px] font-bold tracking-wider text-mute uppercase">
             <FileText size={11} /> {t("inspector_input_label")} — {taskName(language, task)}
           </div>
@@ -107,7 +107,7 @@ export function SampleExplorer({
         {sorted.map((r) => {
           const isBest = r.score === Math.max(...sorted.map((x) => x.score));
           return (
-            <div key={r.modelId} className={cn("rounded-lg border p-4", isBest ? "border-forest bg-[#f4f8f6]" : "border-line bg-card")}>
+            <div key={r.modelId} className={cn("rounded-[4px] border p-4", isBest ? "border-forest bg-[#f4f8f6]" : "border-line bg-card")}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: scoreColor(r.score) }} />

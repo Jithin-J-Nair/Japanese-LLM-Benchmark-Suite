@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Noto_Sans_JP, JetBrains_Mono } from "next/font/google";
+import { Epilogue, Noto_Sans_JP, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { getServerLang } from "@/lib/server/i18n";
+
+const display = Epilogue({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 const noto = Noto_Sans_JP({
   subsets: ["latin"],
@@ -15,7 +22,7 @@ const noto = Noto_Sans_JP({
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-mono-jb",
   display: "swap",
 });
@@ -38,7 +45,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const lang = await getServerLang();
   return (
-    <html lang={lang} className={`${noto.variable} ${mono.variable}`}>
+    <html
+      lang={lang}
+      data-type="software"
+      data-radius="sharp"
+      className={`${display.variable} ${noto.variable} ${mono.variable}`}
+    >
+      <head>
+        <meta name="page-type" content="software" />
+        <meta name="site-kind" content="software" />
+        <meta name="theme-color" content="#1c1c1c" />
+      </head>
       <body className="antialiased">
         <LanguageProvider initialLanguage={lang}>
           <AppShell>{children}</AppShell>

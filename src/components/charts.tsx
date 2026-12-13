@@ -26,10 +26,10 @@ import {
 import { taskShort, translate, type Language } from "@/i18n";
 import { useLanguage } from "@/context/LanguageContext";
 
-const AXIS = { fontSize: 11, fill: "#6b7385" } as const;
-const GRID = "#d5dce8";
-const INK2 = "#3a4150";
-const FAINT = "#95a0b2";
+const AXIS = { fontSize: 11, fill: "#6f706b" } as const;
+const GRID = "#d8d9d3";
+const INK2 = "#3d3e3a";
+const FAINT = "#9a9b96";
 
 /** Resolve the axis label: datum's `taskJa` may be a task id (keigo_rewrite)
  *  or an already-localized string; ids are localized from context. */
@@ -65,8 +65,8 @@ export function ModelRadar({
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={rows} outerRadius="74%">
           <PolarGrid stroke={GRID} />
-          <PolarAngleAxis dataKey="__label" tick={{ fontSize: 11.5, fill: INK2, fontWeight: 700 }} />
-          <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 9, fill: FAINT }} axisLine={false} />
+          <PolarAngleAxis dataKey="__label" tick={{ fontSize: 11, fill: INK2, fontWeight: 600 }} />
+          <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "#6f706b" }} axisLine={false} />
           {series.map((s) => (
             <Radar
               key={s.key}
@@ -181,7 +181,7 @@ export function QualityLatencyScatter({
               if (!active || !payload?.length) return null;
               const d = payload[0].payload as ScatterDatum;
               return (
-                <div className="rounded-[6px] border border-line bg-card px-3 py-2 text-[11.5px] shadow-md">
+                <div className="rounded-[4px] border border-line bg-card px-3 py-2 text-[11.5px] shadow-md">
                   <div className="font-bold" style={{ color: d.color }}>{d.name}</div>
                   <div className="text-mute">
                     {translate(activeLang, "chart_tooltip", {

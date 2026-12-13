@@ -67,7 +67,7 @@ export default async function DatasetsPage() {
                 <T k="datasets_samples_badge" vars={{ n: d.samples.length }} />
               </Badge>
             </div>
-            <div className="mt-3 divide-y divide-line/60 rounded-lg border border-line">
+            <div className="mt-3 divide-y divide-line/60 rounded-[4px] border border-line">
               {d.samples.map((s, i) => (
                 <details key={s.id} className="group px-4 py-2.5 open:bg-washi/50">
                   <summary className="flex cursor-pointer list-none items-center gap-3 text-[11.5px]">

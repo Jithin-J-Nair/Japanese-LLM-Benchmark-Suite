@@ -21,7 +21,7 @@ export default function SettingsPage() {
       {/* language selector */}
       <Card className="p-6">
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-[6px] bg-chip text-ink2">
+          <span className="grid size-9 place-items-center rounded-[4px] bg-chip text-ink2">
             <Languages size={16} />
           </span>
           <div>
@@ -37,7 +37,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => setSavedAt(Date.now())}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-5 py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-accent-deep"
+            className="btn-press inline-flex items-center gap-1.5 rounded-[4px] bg-ink px-5 py-2.5 text-[12.5px] font-semibold text-washi hover:bg-shell-2"
           >
             <Check size={14} /> {t("common_save")}
           </button>
@@ -48,7 +48,7 @@ export default function SettingsPage() {
           ) : null}
         </div>
 
-        <div className="mt-4 flex items-start gap-2 rounded-lg bg-washi p-3.5 text-[11.5px] leading-relaxed text-ink2">
+        <div className="mt-4 flex items-start gap-2 rounded-[4px] bg-washi p-3.5 text-[11.5px] leading-relaxed text-ink2">
           <Sparkles size={13} className="mt-0.5 shrink-0 text-gold" />
           <span>{t("settings_autodetect")}</span>
         </div>
@@ -63,13 +63,13 @@ export default function SettingsPage() {
       {/* live preview */}
       <Card className="mt-4 p-6">
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-[6px] bg-chip text-ink2">
+          <span className="grid size-9 place-items-center rounded-[4px] bg-chip text-ink2">
             <Globe size={16} />
           </span>
           <div className="text-[13.5px] font-black text-ink">{t("settings_preview_title")}</div>
         </div>
 
-        <div className="rounded-lg border border-line bg-washi p-4">
+        <div className="rounded-[4px] border border-line bg-washi p-4">
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-bold tracking-[0.18em] text-mute uppercase">
               {t("stat_runs")}

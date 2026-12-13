@@ -19,13 +19,13 @@ export default async function RunsPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/runs/compare"
-              className="btn-press inline-flex items-center gap-2 rounded-[6px] border border-line bg-card px-4 py-2.5 text-[12.5px] font-bold text-ink2 hover:border-accent hover:text-accent"
+              className="btn-press inline-flex items-center gap-2 rounded-[4px] border border-line bg-card px-4 py-2.5 text-[12.5px] font-semibold text-ink2 hover:border-accent-deep hover:text-accent-deep"
             >
               <T k="compare_cta" />
             </Link>
             <Link
               href="/benchmarks/new"
-              className="btn-press inline-flex items-center gap-2 rounded-[6px] bg-accent px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-accent-deep"
+              className="btn-press inline-flex items-center gap-2 rounded-[4px] bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-washi hover:bg-shell-2"
             >
               <FlaskConical size={15} /> <T k="runs_cta_new" />
             </Link>
@@ -34,9 +34,9 @@ export default async function RunsPage() {
       />
       <Card>
         <div className="overflow-x-auto">
-          <table className="w-full text-[12.5px]">
+          <table className="w-full min-w-[720px] text-[12.5px]">
             <thead>
-              <tr className="border-b border-line text-left text-[10.5px] font-bold tracking-wider text-mute uppercase">
+              <tr className="border-b border-line text-left font-mono text-[10px] font-medium tracking-[0.12em] text-mute uppercase">
                 <th className="px-5 py-3"><T k="runs_th_name" /></th>
                 <th className="px-3 py-3"><T k="runs_th_date" /></th>
                 <th className="px-3 py-3"><T k="runs_th_config" /></th>
@@ -48,8 +48,8 @@ export default async function RunsPage() {
             <tbody>
               {runs.map((r) => (
                 <tr key={r.id} className="border-b border-line/60 last:border-0 hover:bg-washi/60">
-                  <td className="px-5 py-3.5">
-                    <Link href={`/runs/${r.id}`} className="font-bold text-ink hover:text-accent">
+                  <td className="max-w-[280px] px-5 py-3.5">
+                    <Link href={`/runs/${r.id}`} className="link-underline break-words font-semibold text-ink hover:text-accent-deep">
                       {r.name}
                     </Link>
                     <div className="mt-0.5 text-[10px] text-faint">
@@ -73,7 +73,7 @@ export default async function RunsPage() {
                   <td className="px-5 py-3.5 text-right">
                     <Link
                       href={`/runs/${r.id}`}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-accent hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-deep hover:underline"
                     >
                       <T k="common_report" /> <ArrowRight size={11} />
                     </Link>

@@ -121,6 +121,7 @@ export const en: Record<I18nKey, string> = {
   newrun_default_name: "Evaluation run",
   newrun_run_failed: "Run failed",
   compare_kicker: "Compare Runs",
+  nav_compare: "Compare",
   compare_title: "Compare two runs",
   compare_desc: "Side-by-side average scores by model and task for model-selection write-ups.",
   compare_run_a: "Run A",

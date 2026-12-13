@@ -25,7 +25,7 @@ export function ComparePicker({
         <select
           value={left}
           onChange={(e) => setLeft(e.target.value)}
-          className="mt-1 block min-w-[220px] rounded-[6px] border border-line bg-card px-3 py-2 text-[12px] font-bold text-ink"
+          className="mt-1 block min-w-[220px] rounded-[4px] border border-line bg-card px-3 py-2 text-[12px] font-bold text-ink"
         >
           {runs.map((r) => (
             <option key={r.id} value={r.id}>{r.name}</option>
@@ -37,7 +37,7 @@ export function ComparePicker({
         <select
           value={right}
           onChange={(e) => setRight(e.target.value)}
-          className="mt-1 block min-w-[220px] rounded-[6px] border border-line bg-card px-3 py-2 text-[12px] font-bold text-ink"
+          className="mt-1 block min-w-[220px] rounded-[4px] border border-line bg-card px-3 py-2 text-[12px] font-bold text-ink"
         >
           {runs.map((r) => (
             <option key={r.id} value={r.id}>{r.name}</option>
@@ -48,7 +48,7 @@ export function ComparePicker({
         type="button"
         disabled={!left || !right || left === right}
         onClick={() => router.push(`/runs/compare?a=${encodeURIComponent(left)}&b=${encodeURIComponent(right)}`)}
-        className="btn-press rounded-[6px] bg-accent px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-accent-deep disabled:cursor-not-allowed disabled:bg-faint"
+        className="btn-press rounded-[4px] bg-ink px-4 py-2.5 text-[12.5px] font-semibold text-washi hover:bg-shell-2 disabled:cursor-not-allowed disabled:bg-faint disabled:text-white"
       >
         {t("compare_cta")}
       </button>

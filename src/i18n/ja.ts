@@ -122,6 +122,7 @@ export const ja = {
   newrun_default_name: "評価ラン",
   newrun_run_failed: "実行に失敗しました",
   compare_kicker: "Compare Runs",
+  nav_compare: "比較",
   compare_title: "実行の比較",
   compare_desc: "モデル選定メモ向けに、2つの実行のモデル×タスク平均スコアを並べます。",
   compare_run_a: "実行 A",

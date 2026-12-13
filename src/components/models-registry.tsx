@@ -113,9 +113,9 @@ export function ModelsRegistry({
             key={c.key}
             onClick={() => setSource(c.key)}
             className={cn(
-              "btn-press rounded-[6px] border px-3 py-1.5 text-[11px] font-bold",
+              "btn-press rounded-[4px] border px-3 py-1.5 text-[11px] font-bold",
               source === c.key
-                ? "border-accent bg-accent text-white"
+                ? "border-ink bg-ink text-accent"
                 : "border-line bg-card text-ink2 hover:border-faint",
             )}
           >
@@ -128,9 +128,9 @@ export function ModelsRegistry({
             key={c.key}
             onClick={() => setParams(c.key)}
             className={cn(
-              "rounded-lg border px-2.5 py-1.5 text-[10.5px] font-bold transition-colors",
+              "rounded-[4px] border px-2.5 py-1.5 text-[10.5px] font-bold transition-colors",
               params === c.key
-                ? "border-accent bg-accent text-white"
+                ? "border-ink bg-ink text-accent"
                 : "border-line bg-card text-mute hover:border-faint",
             )}
           >
@@ -140,7 +140,7 @@ export function ModelsRegistry({
         <select
           value={vendor}
           onChange={(e) => setVendor(e.target.value)}
-          className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] font-bold text-ink2 outline-none focus:border-accent"
+          className="rounded-[4px] border border-line bg-card px-2.5 py-1.5 text-[11px] font-bold text-ink2 outline-none focus:border-accent"
         >
           <option value="all">{t("models_vendor_all")}</option>
           {vendors.map((v) => (
@@ -153,7 +153,7 @@ export function ModelsRegistry({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("models_search_placeholder")}
-            className="w-44 rounded-lg border border-line bg-card py-1.5 pl-7 pr-2 text-[11.5px] outline-none focus:border-accent"
+            className="w-44 rounded-[4px] border border-line bg-card py-1.5 pl-7 pr-2 text-[11.5px] outline-none focus:border-accent"
           />
         </span>
         <span className="num text-[10.5px] font-bold text-mute">
@@ -162,16 +162,16 @@ export function ModelsRegistry({
       </Card>
 
       {/* grid */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid min-w-0 gap-4 md:grid-cols-2">
         {filtered.map((m) => (
-          <Card key={m.id} className="flex flex-col p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="grid size-9 place-items-center rounded-lg" style={{ background: `${m.color}1a` }}>
+          <Card key={m.id} className="flex min-w-0 flex-col overflow-hidden p-5">
+            <div className="flex min-w-0 items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-[4px]" style={{ background: `${m.color}1a` }}>
                   <Cpu size={17} style={{ color: m.color }} />
                 </span>
-                <div className="min-w-0">
-                  <div className="truncate text-[13.5px] font-black text-ink">{m.name}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[13.5px] font-semibold tracking-tight text-ink">{m.name}</div>
                   <div className="truncate text-[10.5px] text-mute">{m.vendor}</div>
                 </div>
               </div>
@@ -186,7 +186,7 @@ export function ModelsRegistry({
 
             <ModelDescription model={m.profile} className="mt-3 line-clamp-2 block text-[11.5px] leading-relaxed text-ink2" />
 
-            <div className="num mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-lg bg-washi p-3 text-[11px] text-ink2 sm:grid-cols-4">
+            <div className="num mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-[4px] bg-washi p-3 text-[11px] text-ink2 sm:grid-cols-4">
               <span className="inline-flex items-center gap-1">
                 <Cpu size={11} className="text-faint" />
                 {m.params !== null ? `${m.params}B` : t("models_params_hidden")}

@@ -12,7 +12,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[6px] border border-line bg-card shadow-[0_1px_0_rgba(18,21,28,0.03)]",
+        "rounded-[4px] border border-line/90 bg-card/95 shadow-[0_1px_0_rgba(28,28,28,0.04)]",
         className,
       )}
       {...rest}
@@ -24,11 +24,13 @@ export function Card({
 
 export function SectionLabel({ children, en }: { children: ReactNode; en?: string }) {
   return (
-    <div className="mb-3 flex items-baseline gap-3">
-      <span className="text-[11px] font-medium tracking-[0.04em] text-mute">
-        {en ?? ""}
-      </span>
-      <h2 className="text-sm font-bold text-ink">{children}</h2>
+    <div className="mb-4 flex items-baseline gap-3">
+      {en ? (
+        <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-mute uppercase">
+          {en}
+        </span>
+      ) : null}
+      <h2 className="display text-[15px] font-medium text-ink">{children}</h2>
       <span className="h-px flex-1 bg-line" />
     </div>
   );
@@ -43,16 +45,16 @@ export function Badge({
 }) {
   const tones: Record<string, string> = {
     neutral: "bg-chip text-ink2 border-line",
-    accent: "bg-accent-soft text-accent-deep border-[#c5d4ef]",
-    forest: "bg-[#e6f4f2] text-forest border-[#c5e4df]",
-    navy: "bg-[#e8edf5] text-navy border-[#c9d4e6]",
-    gold: "bg-[#f7efd8] text-gold border-[#e5d6a8]",
+    accent: "bg-accent-soft text-accent-deep border-[#c5d4c4]",
+    forest: "bg-accent-soft text-forest border-[#c5d4c4]",
+    navy: "bg-[#ececeb] text-ink border-line",
+    gold: "bg-[#efe6d6] text-[#6b5328] border-[#d9c9a8]",
     white: "bg-white/10 text-white border-white/20",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[10.5px] font-bold leading-none",
+        "inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 text-[10.5px] font-semibold leading-none tracking-wide",
         tones[tone],
       )}
     >
@@ -65,7 +67,7 @@ export function Badge({
 export function ScoreBar({
   value,
   max = 100,
-  color = "#0f766e",
+  color = "#5f735e",
   width = 72,
 }: {
   value: number;
@@ -87,16 +89,16 @@ export function ScoreBar({
 }
 
 export function scoreColor(score: number): string {
-  if (score >= 85) return "#0f766e";
-  if (score >= 70) return "#1f4b99";
-  if (score >= 55) return "#a16207";
-  if (score >= 40) return "#c2410c";
-  return "#b91c1c";
+  if (score >= 85) return "#2f4030";
+  if (score >= 70) return "#455746";
+  if (score >= 55) return "#6b4f2e";
+  if (score >= 40) return "#9a3412";
+  return "#991b1b";
 }
 
 export function scoreToneClass(score: number): string {
   if (score >= 85) return "text-forest";
-  if (score >= 70) return "text-accent";
+  if (score >= 70) return "text-accent-deep";
   if (score >= 55) return "text-gold";
   return "text-accent-deep";
 }
@@ -128,19 +130,17 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-9 flex flex-wrap items-end justify-between gap-5 border-b border-line/80 pb-7">
       <div className="max-w-2xl">
-        <p className="text-[12px] font-medium tracking-[0.04em] text-accent">
+        <p className="font-mono text-[11px] font-medium tracking-[0.16em] text-accent-deep uppercase">
           {en}
         </p>
-        <h1 className="mt-1.5 text-[28px] font-black leading-[1.15] tracking-tight text-ink sm:text-[32px]">
-          {title}
-        </h1>
+        <h1 className="display mt-2 text-[34px] text-ink sm:text-[40px]">{title}</h1>
         {description ? (
-          <p className="mt-2.5 text-[14px] leading-relaxed text-mute">{description}</p>
+          <p className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-mute">{description}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2.5">{actions}</div> : null}
     </header>
   );
 }

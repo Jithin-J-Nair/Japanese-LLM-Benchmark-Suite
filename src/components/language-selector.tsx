@@ -58,13 +58,13 @@ export function LanguageSelector({
         aria-expanded={open}
         aria-label={t("settings_title")}
         className={cn(
-          "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 py-1.5 text-[11px] font-bold transition-colors",
+          "btn-press inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-1.5 text-[11px] font-semibold transition-colors",
           variant === "dark"
             ? "border-white/15 bg-white/5 text-white/85 hover:bg-white/10 hover:text-white"
-            : "border-line bg-card text-ink2 hover:border-accent hover:text-accent",
+            : "border-line bg-card text-ink2 hover:border-accent hover:text-accent-deep",
         )}
       >
-        <Globe size={12} className="text-[#7aa2e3]" />
+        <Globe size={12} className={variant === "dark" ? "text-accent" : "text-accent-deep"} />
         <span className="font-mono tracking-wide">{current.short}</span>
         <ChevronDown
           size={11}
@@ -77,9 +77,9 @@ export function LanguageSelector({
           role="listbox"
           aria-activedescendant={`lang-${current.value}`}
           className={cn(
-            "absolute right-0 z-50 mt-1.5 w-40 overflow-hidden rounded-lg border shadow-lg",
+            "absolute right-0 z-50 mt-1.5 w-40 overflow-hidden rounded-[4px] border shadow-[0_12px_32px_rgba(28,28,28,0.18)]",
             variant === "dark"
-              ? "border-white/10 bg-ink"
+              ? "border-white/10 bg-shell"
               : "border-line bg-card",
           )}
         >

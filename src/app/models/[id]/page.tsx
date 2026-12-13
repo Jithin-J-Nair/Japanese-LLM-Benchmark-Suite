@@ -152,7 +152,7 @@ export default async function ModelInspectorPage({
             ].map((s) => {
               const Icon = s.icon;
               return (
-                <div key={s.labelKey} className="rounded-lg border border-line p-3">
+                <div key={s.labelKey} className="rounded-[4px] border border-line p-3">
                   <div className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-wider text-mute uppercase">
                     <Icon size={10} /> <T k={s.labelKey} />
                   </div>
@@ -160,7 +160,7 @@ export default async function ModelInspectorPage({
                 </div>
               );
             })}
-            <div className="rounded-lg border border-line p-3">
+            <div className="rounded-[4px] border border-line p-3">
               <div className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-wider text-mute uppercase">
                 <Calendar size={10} /> <T k="insp_stat_last_scan" />
               </div>
@@ -168,7 +168,7 @@ export default async function ModelInspectorPage({
                 <LocalDateTime iso={hfRow.lastRefresh.toISOString()} dateOnly />
               </div>
             </div>
-            <div className="rounded-lg border border-line p-3">
+            <div className="rounded-[4px] border border-line p-3">
               <div className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-wider text-mute uppercase">
                 <Scale size={10} /> <T k="insp_stat_license" />
               </div>
@@ -288,11 +288,11 @@ export default async function ModelInspectorPage({
             </tbody>
           </table>
         ) : (
-          <div className="mt-4 rounded-lg bg-washi p-6 text-center">
+          <div className="mt-4 rounded-[4px] bg-washi p-6 text-center">
             <p className="text-[12px] text-mute"><T k="insp_never" /></p>
             <Link
               href="/benchmarks/new"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-[11.5px] font-bold text-white hover:bg-accent"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-[4px] bg-ink px-4 py-2 text-[11.5px] font-bold text-white hover:bg-accent"
             >
               <FlaskConical size={12} /> <T k="insp_run_cta" />
             </Link>

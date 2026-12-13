@@ -53,7 +53,7 @@ export function ExportButtons({
           onClick={() => download(f)}
           disabled={busy !== null}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-lg border font-bold uppercase transition-colors",
+            "inline-flex items-center gap-1.5 rounded-[4px] border font-bold uppercase transition-colors",
             compact
               ? "border-line bg-card px-2 py-1 text-[10.5px] text-ink2 hover:border-accent hover:text-accent"
               : "border-line bg-card px-3.5 py-2.5 text-[12px] text-ink2 hover:border-accent hover:text-accent",
