@@ -21,7 +21,7 @@ export default function SettingsPage() {
       {/* language selector */}
       <Card className="p-6">
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-[#efede8] text-ink2">
+          <span className="grid size-9 place-items-center rounded-[6px] bg-chip text-ink2">
             <Languages size={16} />
           </span>
           <div>
@@ -63,7 +63,7 @@ export default function SettingsPage() {
       {/* live preview */}
       <Card className="mt-4 p-6">
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-[#efede8] text-ink2">
+          <span className="grid size-9 place-items-center rounded-[6px] bg-chip text-ink2">
             <Globe size={16} />
           </span>
           <div className="text-[13.5px] font-black text-ink">{t("settings_preview_title")}</div>

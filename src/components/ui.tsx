@@ -12,7 +12,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-line bg-card shadow-[0_1px_2px_rgba(24,24,29,0.04)]",
+        "rounded-[6px] border border-line bg-card shadow-[0_1px_0_rgba(18,21,28,0.03)]",
         className,
       )}
       {...rest}
@@ -25,7 +25,7 @@ export function Card({
 export function SectionLabel({ children, en }: { children: ReactNode; en?: string }) {
   return (
     <div className="mb-3 flex items-baseline gap-3">
-      <span className="text-[11px] font-bold tracking-[0.18em] text-mute uppercase">
+      <span className="text-[11px] font-medium tracking-[0.04em] text-mute">
         {en ?? ""}
       </span>
       <h2 className="text-sm font-bold text-ink">{children}</h2>
@@ -42,17 +42,17 @@ export function Badge({
   children: ReactNode;
 }) {
   const tones: Record<string, string> = {
-    neutral: "bg-[#efede8] text-ink2 border-line",
-    accent: "bg-accent-soft text-accent-deep border-[#f0d3c9]",
-    forest: "bg-[#e8f2ed] text-forest border-[#cfe3d9]",
-    navy: "bg-[#e9edf5] text-navy border-[#d3dbe9]",
-    gold: "bg-[#f6efdd] text-gold border-[#e8dbbb]",
+    neutral: "bg-chip text-ink2 border-line",
+    accent: "bg-accent-soft text-accent-deep border-[#c5d4ef]",
+    forest: "bg-[#e6f4f2] text-forest border-[#c5e4df]",
+    navy: "bg-[#e8edf5] text-navy border-[#c9d4e6]",
+    gold: "bg-[#f7efd8] text-gold border-[#e5d6a8]",
     white: "bg-white/10 text-white border-white/20",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold leading-none",
+        "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[10.5px] font-bold leading-none",
         tones[tone],
       )}
     >
@@ -65,7 +65,7 @@ export function Badge({
 export function ScoreBar({
   value,
   max = 100,
-  color = "#2e6b52",
+  color = "#0f766e",
   width = 72,
 }: {
   value: number;
@@ -76,7 +76,7 @@ export function ScoreBar({
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="relative inline-block h-1.5 overflow-hidden rounded-full bg-[#eceae4]" style={{ width }}>
+      <span className="relative inline-block h-1.5 overflow-hidden rounded-full bg-chip" style={{ width }}>
         <span
           className="absolute inset-y-0 left-0 rounded-full"
           style={{ width: `${pct}%`, background: color }}
@@ -87,16 +87,16 @@ export function ScoreBar({
 }
 
 export function scoreColor(score: number): string {
-  if (score >= 85) return "#2e6b52";
-  if (score >= 70) return "#20807d";
-  if (score >= 55) return "#a07a2e";
-  if (score >= 40) return "#c2511e";
-  return "#b3261e";
+  if (score >= 85) return "#0f766e";
+  if (score >= 70) return "#1f4b99";
+  if (score >= 55) return "#a16207";
+  if (score >= 40) return "#c2410c";
+  return "#b91c1c";
 }
 
 export function scoreToneClass(score: number): string {
   if (score >= 85) return "text-forest";
-  if (score >= 70) return "text-[#20807d]";
+  if (score >= 70) return "text-accent";
   if (score >= 55) return "text-gold";
   return "text-accent-deep";
 }
@@ -128,20 +128,19 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] text-accent uppercase">
-          <span className="inline-block h-1.5 w-5 rounded-full bg-accent" />
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-2xl">
+        <p className="text-[12px] font-medium tracking-[0.04em] text-accent">
           {en}
         </p>
-        <h1 className="mt-2 text-[26px] font-black leading-tight tracking-tight text-ink sm:text-[30px]">
+        <h1 className="mt-1.5 text-[28px] font-black leading-[1.15] tracking-tight text-ink sm:text-[32px]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-mute">{description}</p>
+          <p className="mt-2.5 text-[14px] leading-relaxed text-mute">{description}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }

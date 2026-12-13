@@ -182,7 +182,7 @@ export default async function ModelInspectorPage({
         {source === "hf" && hfRow && (hfRow.tags as string[]).length > 0 ? (
           <div className="mt-3 flex flex-wrap gap-1">
             {(hfRow.tags as string[]).map((tg) => (
-              <span key={tg} className="rounded bg-[#efede8] px-1.5 py-0.5 font-mono text-[9.5px] text-ink2">{tg}</span>
+              <span key={tg} className="rounded bg-chip px-1.5 py-0.5 font-mono text-[9.5px] text-ink2">{tg}</span>
             ))}
           </div>
         ) : null}

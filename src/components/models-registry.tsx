@@ -113,9 +113,9 @@ export function ModelsRegistry({
             key={c.key}
             onClick={() => setSource(c.key)}
             className={cn(
-              "rounded-lg border px-3 py-1.5 text-[11px] font-bold transition-colors",
+              "btn-press rounded-[6px] border px-3 py-1.5 text-[11px] font-bold",
               source === c.key
-                ? "border-ink bg-ink text-white"
+                ? "border-accent bg-accent text-white"
                 : "border-line bg-card text-ink2 hover:border-faint",
             )}
           >
@@ -219,7 +219,7 @@ export function ModelsRegistry({
                 ) : null}
                 {m.license ? <span className="font-mono">{m.license}</span> : null}
                 {m.tags.slice(0, 4).map((t) => (
-                  <span key={t} className="rounded bg-[#efede8] px-1 py-px font-mono text-[9px] text-ink2">{t}</span>
+                  <span key={t} className="rounded bg-chip px-1 py-px font-mono text-[9px] text-ink2">{t}</span>
                 ))}
               </div>
             ) : null}

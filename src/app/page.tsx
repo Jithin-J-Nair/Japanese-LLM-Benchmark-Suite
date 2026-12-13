@@ -64,14 +64,14 @@ export default async function DashboardPage() {
           <>
             <Link
               href="/benchmarks/new"
-              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-accent"
+              className="btn-press inline-flex items-center gap-2 rounded-[6px] bg-accent px-4 py-2.5 text-[12.5px] font-bold text-white hover:bg-accent-deep"
             >
               <FlaskConical size={15} /> <T k="dashboard_cta_new" />
             </Link>
             {latest ? (
               <Link
                 href={`/runs/${latest.id}`}
-                className="inline-flex items-center gap-2 rounded-lg border border-line bg-card px-4 py-2.5 text-[12.5px] font-bold text-ink2 transition-colors hover:border-accent hover:text-accent"
+                className="btn-press inline-flex items-center gap-2 rounded-[6px] border border-line bg-card px-4 py-2.5 text-[12.5px] font-bold text-ink2 hover:border-accent hover:text-accent"
               >
                 <FileText size={15} /> <T k="dashboard_cta_latest" />
               </Link>
@@ -80,14 +80,13 @@ export default async function DashboardPage() {
         }
       />
 
-      {/* stat cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="page-enter-delay grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {STAT_DEFS.map((s, i) => {
           const Icon = s.icon;
           return (
             <Card key={s.labelKey} className="p-4">
               <div className="flex items-center justify-between">
-                <T k={s.labelKey} className="text-[11px] font-bold text-mute" />
+                <T k={s.labelKey} className="text-[12px] font-medium text-mute" />
                 <Icon size={15} className="text-faint" />
               </div>
               <div className="mt-2 flex items-baseline gap-1">
@@ -99,22 +98,19 @@ export default async function DashboardPage() {
         })}
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        {/* leaderboard */}
-        <Card className="p-5 lg:col-span-2">
+      <div className="mt-6 grid min-w-0 gap-4 lg:grid-cols-3">
+        <Card className="min-w-0 p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] font-bold tracking-[0.18em] text-mute uppercase">
-                Leaderboard
-              </span>
-              <h2 className="text-sm font-bold text-ink"><T k="leaderboard_title" /></h2>
+            <div className="flex items-baseline gap-2.5">
+              <h2 className="text-[15px] font-bold text-ink"><T k="leaderboard_title" /></h2>
+              <span className="text-[12px] font-medium text-mute">Leaderboard</span>
             </div>
             {latest ? (
               <Badge tone="accent"><T k="leaderboard_latest_badge" /></Badge>
             ) : null}
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-[12.5px]">
+          <div className="min-w-0 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-[12.5px]">
               <thead>
                 <tr className="border-b border-line text-left text-[10.5px] font-bold tracking-wider text-mute uppercase">
                   <th className="pb-2 pr-3"><T k="th_rank" /></th>
@@ -127,12 +123,12 @@ export default async function DashboardPage() {
               </thead>
               <tbody>
                 {overall.map((m, i) => (
-                  <tr key={m.modelId} className="border-b border-line/60 last:border-0 hover:bg-washi/60">
+                  <tr key={m.modelId} className="border-b border-line/60 last:border-0 hover:bg-washi/70">
                     <td className="py-2.5 pr-3">
                       <span
                         className={
-                          "num inline-grid size-5 place-items-center rounded-md text-[11px] font-black " +
-                          (i === 0 ? "bg-accent text-white" : "bg-[#efede8] text-ink2")
+                          "num inline-grid size-5 place-items-center rounded-[4px] text-[11px] font-black " +
+                          (i === 0 ? "bg-accent text-white" : "bg-chip text-ink2")
                         }
                       >
                         {i + 1}
@@ -175,11 +171,10 @@ export default async function DashboardPage() {
           </div>
         </Card>
 
-        {/* radar */}
         <Card className="p-5">
-          <div className="mb-2 flex items-baseline gap-3">
-            <span className="text-[11px] font-bold tracking-[0.18em] text-mute uppercase">Radar</span>
-            <h2 className="text-sm font-bold text-ink"><T k="dashboard_radar_title" /></h2>
+          <div className="mb-2 flex items-baseline gap-2.5">
+            <h2 className="text-[15px] font-bold text-ink"><T k="dashboard_radar_title" /></h2>
+            <span className="text-[12px] font-medium text-mute">Radar</span>
           </div>
           <ModelRadar
             data={radarData}
@@ -190,13 +185,10 @@ export default async function DashboardPage() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        {/* per-task bars */}
         <Card className="p-5 lg:col-span-2">
-          <div className="mb-2 flex items-baseline gap-3">
-            <span className="text-[11px] font-bold tracking-[0.18em] text-mute uppercase">
-              Per-task scores
-            </span>
-            <h2 className="text-sm font-bold text-ink"><T k="dashboard_bars_title" /></h2>
+          <div className="mb-2 flex items-baseline gap-2.5">
+            <h2 className="text-[15px] font-bold text-ink"><T k="dashboard_bars_title" /></h2>
+            <span className="text-[12px] font-medium text-mute">Per-task scores</span>
           </div>
           <TaskBars
             data={barData}
@@ -205,24 +197,23 @@ export default async function DashboardPage() {
           />
         </Card>
 
-        {/* recent runs */}
         <Card className="flex flex-col p-5">
-          <div className="mb-3 flex items-baseline gap-3">
-            <span className="text-[11px] font-bold tracking-[0.18em] text-mute uppercase">History</span>
-            <h2 className="text-sm font-bold text-ink"><T k="dashboard_history_title" /></h2>
+          <div className="mb-3 flex items-baseline gap-2.5">
+            <h2 className="text-[15px] font-bold text-ink"><T k="dashboard_history_title" /></h2>
+            <span className="text-[12px] font-medium text-mute">History</span>
           </div>
           <ul className="flex-1 divide-y divide-line/70">
             {runList.slice(0, 6).map((r) => (
               <li key={r.id}>
                 <Link href={`/runs/${r.id}`} className="group flex items-center gap-3 py-3">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[#efede8] text-ink2 transition-colors group-hover:bg-accent group-hover:text-white">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-[5px] bg-chip text-ink2 transition-colors group-hover:bg-accent group-hover:text-white">
                     <FlaskConical size={13} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12px] font-bold text-ink group-hover:text-accent">
+                    <span className="block truncate text-[13px] font-bold text-ink group-hover:text-accent">
                       {r.name}
                     </span>
-                    <span className="num block text-[10.5px] text-mute">
+                    <span className="num block text-[11px] text-mute">
                       <LocalDateTime iso={r.createdAt} dateOnly />{" · "}
                       {r.config.modelIds.length} <T k="common_models_unit" /> × {r.config.taskIds.length} <T k="common_tasks_unit" />{" · "}
                       {fmtInt(r.resultCount)} <T k="common_samples_unit" />
@@ -235,7 +226,7 @@ export default async function DashboardPage() {
           </ul>
           <Link
             href="/runs"
-            className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-[11.5px] font-bold text-ink2 transition-colors hover:border-accent hover:text-accent"
+            className="btn-press mt-3 inline-flex items-center justify-center gap-1.5 rounded-[6px] border border-line py-2 text-[12px] font-bold text-ink2 hover:border-accent hover:text-accent"
           >
             <T k="dashboard_history_all" /> <ArrowRight size={12} />
           </Link>

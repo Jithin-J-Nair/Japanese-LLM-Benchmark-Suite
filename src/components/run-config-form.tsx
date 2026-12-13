@@ -253,8 +253,8 @@ export function RunConfigForm({
             )}
           </ul>
           <p className="mt-3 text-[10.5px] leading-relaxed text-faint">
-            <code className="rounded bg-[#efede8] px-1 font-mono text-[10px]">/api/runs</code>{" "}
-            <code className="rounded bg-[#efede8] px-1 font-mono text-[10px]">config.datasetIds</code>{" — "}
+            <code className="rounded bg-chip px-1 font-mono text-[10px]">/api/runs</code>{" "}
+            <code className="rounded bg-chip px-1 font-mono text-[10px]">config.datasetIds</code>{" — "}
             {t("newrun_custom_note")}
           </p>
         </Card>

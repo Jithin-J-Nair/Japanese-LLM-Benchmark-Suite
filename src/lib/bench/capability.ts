@@ -119,7 +119,7 @@ export function colorForModel(hfId: string): string {
     [/mistral|mixtral/, "#4f6f8f"],
     [/elyza/, "#7a4f8f"],
     [/rinna/, "#b0506e"],
-    [/swallow|llm-jp|llmjp/, "#c73e1d"],
+    [/swallow|llm-jp|llmjp/, "#1f4b99"],
     [/stockmark|karakuri|cyberagent|nekomata|shisa|tanuki|plamo/, "#3f7a5c"],
   ];
   for (const [re, color] of table) if (re.test(hay)) return color;

@@ -58,14 +58,14 @@ export function LanguageSelector({
         aria-expanded={open}
         aria-label={t("settings_title")}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-colors",
+          "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 py-1.5 text-[11px] font-bold transition-colors",
           variant === "dark"
             ? "border-white/15 bg-white/5 text-white/85 hover:bg-white/10 hover:text-white"
             : "border-line bg-card text-ink2 hover:border-accent hover:text-accent",
         )}
       >
-        <Globe size={12} className={variant === "dark" ? "text-accent" : "text-accent"} />
-        <span>{current.label}</span>
+        <Globe size={12} className="text-[#7aa2e3]" />
+        <span className="font-mono tracking-wide">{current.short}</span>
         <ChevronDown
           size={11}
           className={cn("transition-transform", open && "rotate-180")}

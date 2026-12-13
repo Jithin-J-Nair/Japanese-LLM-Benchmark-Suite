@@ -16,3 +16,8 @@ npm-debug.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local agent skills / taste tooling (not part of the product)
+.agents/
+.taste-skill/
+.claude/

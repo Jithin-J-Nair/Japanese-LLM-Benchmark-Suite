@@ -39,7 +39,7 @@ export const MODELS: ModelProfile[] = [
     costOutputPer1M: 0,
     baseLatencyMs: 240,
     tokensPerSecond: 21,
-    color: "#c73e1d",
+    color: "#1f4b99",
     descriptionJa:
       "国産大規模言語モデル。日本語コーパス重視の事前学習により敬語・公用文に強い。敬語リライトのベースライン。",
     skills: skills(0.93, 0.9, 0.82, 0.76, 0.79),

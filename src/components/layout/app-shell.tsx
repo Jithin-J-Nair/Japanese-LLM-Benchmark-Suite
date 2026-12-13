@@ -30,15 +30,15 @@ const NAV: { href: string; labelKey: I18nKey; subKey: I18nKey; icon: typeof Layo
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-3">
-      <span className="grid size-9 place-items-center rounded-lg bg-accent text-lg font-black text-white shadow-[0_2px_8px_rgba(199,62,29,0.45)]">
+    <Link href="/" className="group flex items-center gap-3">
+      <span className="grid size-9 place-items-center rounded-[6px] bg-accent text-lg font-black text-white transition-transform duration-150 group-hover:scale-[1.03]">
         評
       </span>
       <span className="leading-tight">
-        <span className="block text-[13.5px] font-black tracking-wide text-white">
+        <span className="block text-[14px] font-black tracking-tight text-white">
           LLM-JP-Bench
         </span>
-        <span className="block text-[10px] font-medium tracking-[0.14em] text-white/50 uppercase">
+        <span className="block text-[11px] font-medium text-white/45">
           Japanese LLM Benchmark
         </span>
       </span>
@@ -50,7 +50,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { t } = useLanguage();
   return (
-    <nav className="flex flex-1 flex-col gap-1">
+    <nav className="flex flex-1 flex-col gap-0.5">
       {NAV.map((item) => {
         const active =
           item.href === "/"
@@ -64,22 +64,25 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-bold transition-colors",
+              "group flex items-center gap-3 rounded-[6px] px-3 py-2.5 text-[13px] font-bold transition-colors",
               active
-                ? "bg-white/10 text-white"
-                : "text-white/60 hover:bg-white/5 hover:text-white",
+                ? "bg-white/[0.09] text-white"
+                : "text-white/55 hover:bg-white/[0.04] hover:text-white",
             )}
           >
             <Icon
               size={17}
-              className={cn("shrink-0", active ? "text-accent" : "text-white/40 group-hover:text-white/70")}
+              className={cn(
+                "shrink-0 transition-colors",
+                active ? "text-accent" : "text-white/35 group-hover:text-white/70",
+              )}
               strokeWidth={2.2}
             />
             <span className="flex-1">{t(item.labelKey)}</span>
             <span
               className={cn(
-                "text-[9px] font-semibold tracking-[0.12em] uppercase",
-                active ? "text-white/70" : "text-white/25",
+                "hidden text-[10px] font-medium xl:inline",
+                active ? "text-white/55" : "text-white/25",
               )}
             >
               {t(item.subKey)}
@@ -95,30 +98,29 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   return (
     <div className="min-h-screen lg:pl-64">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-4 border-r border-white/5 bg-ink px-4 py-6 lg:flex">
-        <div className="flex items-center justify-between gap-2">
-          <Logo />
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-5 border-r border-white/[0.06] bg-navy px-4 py-6 lg:flex">
+        <div className="flex items-start justify-between gap-2 px-1">
+          <div className="min-w-0 flex-1">
+            <Logo />
+          </div>
           <LanguageSelector />
         </div>
-        <div className="mt-4" />
         <NavLinks />
-        <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-          <div className="flex items-center gap-2 text-[11px] font-bold text-white/80">
-            <TerminalSquare size={13} className="text-accent" />
+        <div className="rounded-[6px] border border-white/10 bg-white/[0.04] p-3.5">
+          <div className="flex items-center gap-2 text-[11px] font-bold text-white/85">
+            <TerminalSquare size={13} className="text-[#7aa2e3]" />
             {t("layout_sandbox_title")}
           </div>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-white/45">
+          <p className="mt-1.5 text-[11px] leading-relaxed text-white/40">
             {t("layout_sandbox_desc")}
           </p>
         </div>
-        <div className="text-[10px] font-medium tracking-widest text-white/25 uppercase">
+        <div className="px-1 text-[10px] font-medium text-white/25">
           {t("layout_version_label")}
         </div>
       </aside>
 
-      {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-ink lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-navy lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Logo />
           <LanguageSelector />
@@ -130,7 +132,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <main id="top" className="page-enter mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
         {children}
       </main>
     </div>
@@ -138,11 +140,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function MobileLink({ href, labelKey }: { href: string; labelKey: I18nKey }) {
+  const pathname = usePathname();
   const { t } = useLanguage();
+  const active =
+    href === "/"
+      ? pathname === "/"
+      : pathname.startsWith(href.split("/").slice(0, 2).join("/"));
   return (
     <Link
       href={href}
-      className="whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11.5px] font-bold text-white/70 hover:bg-white/10 hover:text-white"
+      className={cn(
+        "whitespace-nowrap rounded-[5px] px-2.5 py-1.5 text-[11.5px] font-bold transition-colors",
+        active ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/10 hover:text-white",
+      )}
     >
       {t(labelKey)}
     </Link>
