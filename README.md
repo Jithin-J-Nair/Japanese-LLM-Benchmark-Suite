@@ -7,6 +7,10 @@ A local harness for comparing language models on Japanese business tasks — kei
 [![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![CI](https://github.com/Jithin-J-Nair/Japanese-LLM-Benchmark-Suite/actions/workflows/ci.yml/badge.svg)](https://github.com/Jithin-J-Nair/Japanese-LLM-Benchmark-Suite/actions/workflows/ci.yml)
 
+**Live demo:** [https://llm-jp-bench.vercel.app](https://llm-jp-bench.vercel.app)
+
+![LLM-JP-Bench evaluation dashboard](./docs/screenshot.png)
+
 日本語の説明は下の [日本語](#日本語) 節です。詳しい日本語版は [README_ja.md](./README_ja.md) を参照してください。
 
 ## What it is
